@@ -1,1 +1,28 @@
+name: Sync upstream
+on:
+  schedule:
+    - cron: "0 17 * * 4"   # 北京时间每周五 01:00（UTC 周四 17:00）
+  workflow_dispatch:
 
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: android13-5.15
+          fetch-depth: 0
+
+      - name: Merge upstream
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git remote add upstream https://android.googlesource.com/kernel/common
+          git fetch upstream android13-5.15 --tags
+          git merge upstream/android13-5.15 --no-edit
+
+      - name: Push
+        run: |
+          git push origin android13-5.15
+          git push origin --tags
